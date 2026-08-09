@@ -222,6 +222,12 @@ input[type=file]{ display:none; }
 }
 @media (max-width: 620px){ .toggles{ grid-template-columns: 1fr; } }
 
+.toggles.toggles-3{
+  grid-template-columns: 1fr 1fr 1fr;
+}
+@media (max-width: 780px){ .toggles.toggles-3{ grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px){ .toggles.toggles-3{ grid-template-columns: 1fr; } }
+
 .toggle{
   display:flex;
   align-items:flex-start;
@@ -458,7 +464,7 @@ footer code{
     <div class="signal"><span></span><span></span><span></span><span></span></div>
     <div>
       <p class="eyebrow">xray / v2ray config utility</p>
-      <h1>پردازش‌گر پیکربندی PattNG</h1>
+      <h1>PattNG Config Processor</h1>
     </div>
   </div>
 
@@ -530,7 +536,7 @@ footer code{
     <div class="panel-head">
       <div class="panel-title"><span class="dot"></span> گزینه‌ها</div>
     </div>
-    <div class="toggles">
+    <div class="toggles toggles-3">
       <label class="toggle" id="tFm">
         <span class="switch"><input type="checkbox" id="chkFm"><span class="slider"></span></span>
         <span class="toggle-text">
@@ -543,6 +549,13 @@ footer code{
         <span class="toggle-text">
           <b>افزودن cipherSuites (cs)</b>
           <span>درج لیست ثابت TLS cipher در ابتدای کوئری</span>
+        </span>
+      </label>
+      <label class="toggle" id="tFp">
+        <span class="switch"><input type="checkbox" id="chkFp"><span class="slider"></span></span>
+        <span class="toggle-text">
+          <b>افزودن fingerprint (fp = unsafe)</b>
+          <span>درج پارامتر fp با مقدار ثابت unsafe</span>
         </span>
       </label>
     </div>
@@ -615,7 +628,7 @@ footer code{
       <li><b class="num"></b><p>کانفیگ خود را داخل برنامه وارد کنید و روی آیکون ویرایش (مداد) بزنید.</p></li>
       <li><b class="num"></b><p>در قسمت آدرس، مقدار <code>188.114.97.6</code> یا هر آی‌پی سالم دیگر کلودفلر را وارد کنید.</p></li>
       <li><b class="num"></b><p>در قسمت <b>finalMask</b> همان مقداری را وارد کنید که با تیک finalMask در همین ابزار به کانفیگ اضافه می‌شود.</p></li>
-      <li><b class="num"></b><p>نوع فینگرپرینت (fingerprint) را روی <code>unsafe</code> قرار دهید.</p></li>
+      <li><b class="num"></b><p>نوع فینگرپرینت (fingerprint) را روی <code>unsafe</code> قرار دهید — همان مقداری که با تیک fingerprint در همین ابزار به کانفیگ اضافه می‌شود.</p></li>
       <li><b class="num"></b><p>در قسمت <b>cipherSuites</b> همان مقداری را وارد کنید که با تیک cipherSuites در همین ابزار به کانفیگ اضافه می‌شود.</p></li>
       <li><b class="num"></b><p>تنظیمات را ذخیره کنید — کانفیگ آماده‌ی استفاده است.</p></li>
     </ol>
@@ -631,7 +644,7 @@ footer code{
   </div>
 
   <footer>
-    مقادیر <code>fm</code> و <code>cs</code> ثابت هستند و بدون تغییر در ساختار، فقط به کوئری/JSON اضافه می‌شوند.
+    مقادیر <code>fm</code>، <code>cs</code> و <code>fp</code> ثابت هستند و بدون تغییر در ساختار، فقط به کوئری/JSON اضافه می‌شوند.
   </footer>
 
 </div>
@@ -640,6 +653,8 @@ footer code{
 const FINAL_MASK_RAW = '{"tcp": [{"type": "fragment", "settings": {"packets": "tlshello", "lengths": ["5", "94", "1"], "delays": ["0"], "maxSplit": "0"}},{"type": "fragment", "settings": {"packets": "1-1", "lengths": ["109", "1"], "delays": ["1"], "maxSplit": "355"}}]}';
 
 const CIPHER_SUITES_RAW = 'TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256:TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384:TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384:TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256:TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256:TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256:TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256:TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA:TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA:TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256:TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256';
+
+const FINGERPRINT_RAW = 'unsafe';
 
 const $ = (id) => document.getElementById(id);
 
@@ -848,7 +863,7 @@ $('subFetchBtn').addEventListener('click', async () => {
 });
 
 // ---- core: modify a single vless/trojan/ss style link ----
-function processLink(link, addFm, addCs){
+function processLink(link, addFm, addCs, addFp){
   link = link.trim();
   if(!link) return null;
 
@@ -871,6 +886,12 @@ function processLink(link, addFm, addCs){
   const params = new URLSearchParams(queryStr);
   let entries = Array.from(params.entries());
 
+  if(addFp){
+    entries = entries.filter(([k]) => k.toLowerCase() !== 'fp');
+    let idx = entries.findIndex(([k]) => k.toLowerCase() === 'sni' || k.toLowerCase() === 'security');
+    entries.splice(idx === -1 ? entries.length : idx + 1, 0, ['fp', FINGERPRINT_RAW]);
+  }
+
   if(addFm){
     let idx = entries.findIndex(([k]) => k.toLowerCase() === 'encryption');
     if(idx === -1) idx = entries.length - 1;
@@ -887,7 +908,7 @@ function processLink(link, addFm, addCs){
 }
 
 // ---- decompose a link into a plain object (for JSON output mode) ----
-function linkToObject(link, addFm, addCs){
+function linkToObject(link, addFm, addCs, addFp){
   link = link.trim();
   const hashIdx = link.indexOf('#');
   let name = '';
@@ -904,31 +925,35 @@ function linkToObject(link, addFm, addCs){
     for(const [k, v] of new URLSearchParams(qs)) params[k] = v;
   }
   if(addCs) params.cs = CIPHER_SUITES_RAW;
+  if(addFp) params.fp = FINGERPRINT_RAW;
   if(addFm) params.fm = JSON.parse(FINAL_MASK_RAW);
   const obj = { protocol, id, address, port: Number(port), params };
   if(name) obj.name = name;
   return obj;
 }
 
-// ---- inject fm/cs into an arbitrary JSON config object ----
-function injectIntoJsonObject(obj, addFm, addCs){
+// ---- inject fm/cs/fp into an arbitrary JSON config object ----
+function injectIntoJsonObject(obj, addFm, addCs, addFp){
   if(obj && typeof obj === 'object' && !Array.isArray(obj)){
     if(addCs) obj.cs = CIPHER_SUITES_RAW;
+    if(addFp) obj.fp = FINGERPRINT_RAW;
     if(addFm) obj.fm = JSON.parse(FINAL_MASK_RAW);
   }
   return obj;
 }
 
 // ---- rebuild a link string (protocol://id@address:port?...#name) from a parsed object ----
-function objectToLink(obj, addFm, addCs){
+function objectToLink(obj, addFm, addCs, addFp){
   if(!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
   const { protocol, id, address, port } = obj;
   if(!protocol || !id || !address || !port) return null;
 
   const params = Object.assign({}, obj.params || {});
-  // carry over fm/cs if they were injected at the top level of the object
+  // carry over fm/cs/fp if they were injected at the top level of the object
   if(obj.fm !== undefined && params.fm === undefined) params.fm = obj.fm;
   if(obj.cs !== undefined && params.cs === undefined) params.cs = obj.cs;
+  if(obj.fp !== undefined && params.fp === undefined) params.fp = obj.fp;
+  if(addFp) params.fp = FINGERPRINT_RAW;
   if(addFm && params.fm === undefined) params.fm = FINAL_MASK_RAW;
   if(addCs && params.cs === undefined) params.cs = CIPHER_SUITES_RAW;
 
@@ -958,6 +983,7 @@ $('processBtn').addEventListener('click', () => {
   const trimmed = raw.trim();
   const addFm = $('chkFm').checked;
   const addCs = $('chkCs').checked;
+  const addFp = $('chkFp').checked;
 
   // output method: null -> pass-through (keep whatever format the input was in)
   // 'json'   -> force conversion to JSON (even from links)
@@ -1001,7 +1027,7 @@ $('processBtn').addEventListener('click', () => {
         const outLines = [];
         let failCount = 0;
         for(const item of arr){
-          const link = objectToLink(item, addFm, addCs);
+          const link = objectToLink(item, addFm, addCs, addFp);
           if(link) outLines.push(link); else failCount++;
         }
         resultText = outLines.join('\n');
@@ -1012,7 +1038,7 @@ $('processBtn').addEventListener('click', () => {
       } else {
         // pass-through: stays JSON (this also covers the 'json' and 'base64' methods,
         // since the input is already JSON)
-        arr.forEach(item => injectIntoJsonObject(item, addFm, addCs));
+        arr.forEach(item => injectIntoJsonObject(item, addFm, addCs, addFp));
         resultText = JSON.stringify(Array.isArray(parsed) ? arr : arr[0], null, 2);
         setStatus('ورودی JSON شناسایی شد — خروجی JSON.', 'ok');
       }
@@ -1031,7 +1057,7 @@ $('processBtn').addEventListener('click', () => {
         const objs = [];
         let failCount = 0;
         for(const line of lines){
-          const o = linkToObject(line, addFm, addCs);
+          const o = linkToObject(line, addFm, addCs, addFp);
           if(o) objs.push(o); else failCount++;
         }
         resultText = JSON.stringify(objs.length === 1 ? objs[0] : objs, null, 2);
@@ -1045,7 +1071,7 @@ $('processBtn').addEventListener('click', () => {
         const outLines = [];
         let failCount = 0;
         for(const line of lines){
-          const r = processLink(line, addFm, addCs);
+          const r = processLink(line, addFm, addCs, addFp);
           if(r) outLines.push(r); else failCount++;
         }
         resultText = outLines.join('\n');
