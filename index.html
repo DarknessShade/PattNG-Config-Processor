@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PattNG Config Processor</title>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<style>
+@import url('https://cdnjs.cloudflare.com/ajax/libs/vazirmatn/33.0.3/font-face.css');
+@import url('https://cdnjs.cloudflare.com/ajax/libs/jetbrains-mono/2.304/css/jetbrains-mono.min.css');
+
+:root{
+  --ink: #000000;
+  --panel: #0A0A0A;
+  --panel-2: #000000;
+  --line: #1A1A1A;
+  --line-soft: #141414;
+  --text: #F0F2F3;
+  --muted: #6E7377;
+  --mint: #7FE9C1;
+  --mint-dim: #2E5B4E;
+  --amber: #F2B84B;
+  --danger: #E88585;
+  --radius: 10px;
+}
+
+*{ box-sizing: border-box; }
+
+html,body{
+  margin:0; padding:0;
+  background: var(--ink);
+  color: var(--text);
+  font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
+  min-height:100vh;
+}
+
+.wrap{
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 40px 20px 80px;
+}
+
+/* ---- Header / signature signal bars ---- */
+.hero{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  margin-bottom: 8px;
+}
+.brand-avatar{
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+}
+.signal{
+  display:flex;
+  align-items:flex-end;
+  gap:4px;
+  height:28px;
+  flex-shrink:0;
+}
+.signal span{
+  display:block;
+  width:5px;
+  background: var(--mint-dim);
+  border-radius:2px;
+  animation: pulse 1.8s ease-in-out infinite;
+}
+.signal span:nth-child(1){ height:8px;  animation-delay:0s; }
+.signal span:nth-child(2){ height:14px; animation-delay:.15s; }
+.signal span:nth-child(3){ height:20px; animation-delay:.3s; }
+.signal span:nth-child(4){ height:26px; animation-delay:.45s; }
+@keyframes pulse{
+  0%,100%{ background: var(--mint-dim); }
+  50%{ background: var(--mint); }
+}
+@media (prefers-reduced-motion: reduce){
+  .signal span{ animation: none; background: var(--mint); }
+}
+
+.eyebrow{
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: .12em;
+  color: var(--mint);
+  text-transform: uppercase;
+  margin: 0 0 6px;
+}
+h1{
+  font-size: 26px;
+  margin: 0;
+  font-weight: 700;
+}
+.sub{
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.9;
+  margin: 14px 0 30px;
+  max-width: 640px;
+}
+
+/* ---- Panels ---- */
+.panel{
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 18px 20px;
+  margin-bottom: 18px;
+}
+.panel-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.panel-title{
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.panel-title .dot{
+  width:6px; height:6px; border-radius:50%;
+  background: var(--mint);
+  box-shadow: 0 0 8px var(--mint);
+}
+.hint{
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---- field wrapper with icon buttons ---- */
+.field-wrap{
+  position: relative;
+}
+.icon-row{
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  gap: 6px;
+  z-index: 2;
+}
+.icon-row.icon-row-input{ top: 8px; left: 8px; }
+.icon-btn{
+  width: 28px; height: 28px;
+  display:flex; align-items:center; justify-content:center;
+  background: rgba(0,0,0,.85);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
+  backdrop-filter: blur(2px);
+}
+.icon-btn:hover{ color: var(--text); border-color: var(--mint-dim); background: #0C1F19; }
+.icon-btn svg{ width:14px; height:14px; }
+
+textarea, input[type=text]{
+  width: 100%;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 12px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  line-height: 1.7;
+  direction: ltr;
+  text-align: left;
+  outline: none;
+  transition: border-color .15s;
+}
+textarea{ min-height: 150px; resize: vertical; padding-top: 44px; }
+textarea:focus, input[type=text]:focus{ border-color: var(--mint-dim); }
+textarea::placeholder, input::placeholder{ color: #33393D; }
+
+input[type=text].sub-input{ padding-left: 78px; padding-top: 12px; height: 44px; }
+
+.filerow{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.filebtn{
+  font-family: 'Vazirmatn', sans-serif;
+  font-size: 12.5px;
+  color: var(--muted);
+  background: var(--panel-2);
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.filebtn:hover{ border-color: var(--mint-dim); color: var(--text); }
+.filename{ font-size: 12px; color: var(--mint); font-family: 'JetBrains Mono', monospace; }
+input[type=file]{ display:none; }
+
+.fetchrow{
+  display:flex;
+  gap: 10px;
+  align-items:center;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---- Toggles (switch style, reused for proxy option too) ---- */
+.toggles{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 620px){ .toggles{ grid-template-columns: 1fr; } }
+
+.toggle{
+  display:flex;
+  align-items:flex-start;
+  gap: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.toggle:hover{ border-color: var(--mint-dim); }
+.toggle.active{ border-color: var(--mint-dim); background: #0C1A16; }
+
+.switch{
+  position: relative;
+  width: 38px; height: 22px;
+  flex-shrink:0;
+  margin-top:1px;
+}
+.switch input{ opacity:0; width:0; height:0; position:absolute; }
+.slider{
+  position:absolute; inset:0;
+  background: #1C1E20;
+  border-radius: 999px;
+  transition: background .15s;
+}
+.slider::before{
+  content:'';
+  position:absolute;
+  width:16px; height:16px;
+  border-radius:50%;
+  background: var(--muted);
+  top:3px; right:3px;
+  transition: transform .18s, background .18s;
+}
+.switch input:checked + .slider{ background: var(--mint-dim); }
+.switch input:checked + .slider::before{ transform: translateX(-16px); background: var(--mint); }
+
+.toggle-text b{
+  display:block;
+  font-size: 13.5px;
+  margin-bottom: 2px;
+}
+.toggle-text span{
+  display:block;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ---- Segmented control (output method: Base64 / Normal / JSON) ---- */
+.segmented{
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.segbtn{
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: var(--muted);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 10px;
+  cursor: pointer;
+  text-align: center;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.segbtn:hover{ color: var(--text); border-color: var(--mint-dim); }
+.segbtn.active{
+  color: #06231C;
+  background: var(--mint);
+  border-color: var(--mint);
+}
+.seg-hint{
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-top: 10px;
+}
+
+/* ---- Buttons ---- */
+.actions{
+  display:flex;
+  gap: 10px;
+  align-items:center;
+  margin: 4px 0 4px;
+  flex-wrap: wrap;
+}
+button.primary{
+  font-family:'Vazirmatn',sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: #06231C;
+  background: var(--mint);
+  border: none;
+  border-radius: 8px;
+  padding: 12px 26px;
+  cursor: pointer;
+  transition: filter .15s, transform .1s;
+}
+button.primary:hover{ filter: brightness(1.08); }
+button.primary:active{ transform: scale(.98); }
+
+button.secondary{
+  font-family:'Vazirmatn',sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--mint);
+  background: transparent;
+  border: 1px solid var(--mint-dim);
+  border-radius: 8px;
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: background .15s;
+  white-space: nowrap;
+}
+button.secondary:hover{ background: #0C1A16; }
+
+button.ghost{
+  font-family:'Vazirmatn',sans-serif;
+  font-size: 12.5px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: color .15s, border-color .15s;
+}
+button.ghost:hover{ color: var(--text); border-color: var(--mint-dim); }
+
+.status{
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.status.err{ color: var(--danger); }
+.status.ok{ color: var(--mint); }
+
+#output{ min-height: 180px; }
+
+/* ---- Guide ---- */
+.guide-steps{
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+}
+.guide-steps li{
+  display:flex;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.guide-steps li:last-child{ border-bottom: none; }
+.guide-steps b.num{
+  counter-increment: step;
+  flex-shrink:0;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--panel-2);
+  border: 1px solid var(--mint-dim);
+  color: var(--mint);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  display:flex; align-items:center; justify-content:center;
+}
+.guide-steps b.num::before{ content: counter(step); }
+.guide-steps p{
+  margin: 0;
+  font-size: 13px;
+  line-height: 2;
+  color: var(--text);
+}
+.guide-steps code{
+  font-family:'JetBrains Mono',monospace;
+  background: var(--panel-2);
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--mint);
+  font-size: 11.5px;
+  word-break: break-all;
+}
+.guide-links{
+  display:flex;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.guide-links a{
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--mint);
+  text-decoration: none;
+  border: 1px solid var(--mint-dim);
+  border-radius: 8px;
+  padding: 8px 14px;
+  transition: background .15s;
+  direction: ltr;
+}
+.guide-links a:hover{ background: #0C1A16; }
+.guide-note{
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 10px;
+  line-height: 1.9;
+}
+
+footer{
+  margin-top: 30px;
+  font-size: 11.5px;
+  color: #4A4E51;
+  text-align:center;
+  line-height: 2;
+}
+footer code{
+  font-family:'JetBrains Mono',monospace;
+  background: var(--panel-2);
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--muted);
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <img class="brand-avatar" src="https://avatars.githubusercontent.com/u/71074308?v=4" alt="PattNG">
+    <div class="signal"><span></span><span></span><span></span><span></span></div>
+    <div>
+      <p class="eyebrow">xray / v2ray config utility</p>
+      <h1>پردازش‌گر پیکربندی PattNG</h1>
+    </div>
+  </div>
+
+  <p class="sub">
+    یک یا چند لینک <b>vless://</b>، یک لینک سابسکریپشن، یا یک فایل/متن JSON بدهید.
+    ابزار پارامترهای لازم را با همان ترتیب و انکودینگ اصلی اضافه می‌کند.
+  </p>
+
+  <!-- SUBSCRIPTION -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title"><span class="dot"></span> لینک ساب / سابسکریپشن</div>
+      <div class="hint">Base64 یا متن ساده پشتیبانی می‌شود</div>
+    </div>
+    <div class="field-wrap">
+      <div class="icon-row">
+        <button class="icon-btn" id="subPasteBtn" title="جای‌گذاری از کلیپ‌بورد">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"></rect><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"></path></svg>
+        </button>
+        <button class="icon-btn" id="subClearBtn" title="خالی کردن">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+        </button>
+      </div>
+      <input type="text" class="sub-input" id="subInput" placeholder="https://example.com/sub/abc123">
+    </div>
+    <div class="fetchrow">
+      <button class="secondary" id="subFetchBtn">دریافت کانفیگ‌ها از ساب ⤓</button>
+      <span class="status" id="subStatus"></span>
+    </div>
+
+    <label class="toggle" id="tProxy" style="margin-top:12px;">
+      <span class="switch"><input type="checkbox" id="chkProxy" checked><span class="slider"></span></span>
+      <span class="toggle-text">
+        <b>استفاده از پراکسی عمومی در صورت شکست CORS</b>
+        <span>اگر دریافت مستقیم شکست بخورد، چند پراکسی (allorigins، corsproxy.io، codetabs، thingproxy) به‌ترتیب امتحان می‌شود.</span>
+      </span>
+    </label>
+  </div>
+
+  <!-- INPUT -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title"><span class="dot"></span> ورودی</div>
+      <div class="hint">هر خط = یک کانفیگ &nbsp;|&nbsp; یا یک بلوک JSON</div>
+    </div>
+    <div class="field-wrap">
+      <div class="icon-row icon-row-input">
+        <button class="icon-btn" id="inputPasteBtn" title="جای‌گذاری از کلیپ‌بورد">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"></rect><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"></path></svg>
+        </button>
+        <button class="icon-btn" id="inputClearBtn" title="خالی کردن">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+        </button>
+      </div>
+      <textarea id="input" placeholder="vless://uuid@host:443?path=...&security=tls...#name
+یا چند خط دیگر...
+
+یا یک آبجکت/آرایه JSON پیست کنید"></textarea>
+    </div>
+    <div class="filerow">
+      <button class="filebtn" id="fileBtn">📁 بارگذاری فایل (json / txt)</button>
+      <input type="file" id="fileInput" accept=".json,.txt,.conf">
+      <span class="filename" id="fileName"></span>
+    </div>
+  </div>
+
+  <!-- OPTIONS -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title"><span class="dot"></span> گزینه‌ها</div>
+    </div>
+    <div class="toggles">
+      <label class="toggle" id="tFm">
+        <span class="switch"><input type="checkbox" id="chkFm"><span class="slider"></span></span>
+        <span class="toggle-text">
+          <b>افزودن finalMask (fm)</b>
+          <span>درج پارامتر fragment ثابت پس از encryption</span>
+        </span>
+      </label>
+      <label class="toggle" id="tCs">
+        <span class="switch"><input type="checkbox" id="chkCs"><span class="slider"></span></span>
+        <span class="toggle-text">
+          <b>افزودن cipherSuites (cs)</b>
+          <span>درج لیست ثابت TLS cipher در ابتدای کوئری</span>
+        </span>
+      </label>
+    </div>
+  </div>
+
+  <!-- OUTPUT METHOD -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title"><span class="dot"></span> روش خروجی</div>
+    </div>
+    <div class="toggles">
+      <label class="toggle" id="tOutBase64">
+        <span class="switch"><input type="checkbox" id="chkOutBase64" data-method="base64"><span class="slider"></span></span>
+        <span class="toggle-text">
+          <b>Base64</b>
+          <span>خروجی نهایی به‌صورت یک بلوک Base64</span>
+        </span>
+      </label>
+      <label class="toggle" id="tOutNormal">
+        <span class="switch"><input type="checkbox" id="chkOutNormal" data-method="normal"><span class="slider"></span></span>
+        <span class="toggle-text">
+          <b>Normal</b>
+          <span>خروجی به‌صورت لینک‌های ساده، بدون تبدیل</span>
+        </span>
+      </label>
+      <label class="toggle" id="tOutJson">
+        <span class="switch"><input type="checkbox" id="chkOutJson" data-method="json"><span class="slider"></span></span>
+        <span class="toggle-text">
+          <b>JSON</b>
+          <span>تبدیل کانفیگ‌ها به آبجکت/آرایه JSON</span>
+        </span>
+      </label>
+    </div>
+    <p class="seg-hint">
+      اگر هیچ‌کدام روشن نباشد، خروجی همان قالبی است که پردازش شده (بدون تبدیل اضافه).
+      روشن کردن هرکدام، بقیه را خاموش می‌کند.
+    </p>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="processBtn">پردازش کانفیگ ⚙️</button>
+    <span class="status" id="status"></span>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title"><span class="dot"></span> خروجی</div>
+      <div style="display:flex; gap:8px;">
+        <button class="ghost" id="copyBtn">کپی خروجی</button>
+      </div>
+    </div>
+    <div class="field-wrap">
+      <div class="icon-row">
+        <button class="icon-btn" id="outputClearBtn" title="خالی کردن">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+        </button>
+      </div>
+      <textarea id="output" style="padding-top:44px;" placeholder="خروجی پردازش‌شده اینجا نمایش داده می‌شود..." readonly></textarea>
+    </div>
+  </div>
+
+  <!-- GUIDE -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title"><span class="dot"></span> راهنما (بر اساس آموزش Patterniha)</div>
+    </div>
+    <ol class="guide-steps">
+      <li><b class="num"></b><p>اپلیکیشن <b>PattNG</b> را نصب کنید (نسخه‌ی اختصاصی v2rayNG با امکانات اضافه‌ی fragment/fingerprint) — <a href="https://github.com/patterniha/PattNG/releases" target="_blank" rel="noopener" style="color:var(--mint);">دانلود از GitHub</a>.</p></li>
+      <li><b class="num"></b><p>کانفیگ خود را داخل برنامه وارد کنید و روی آیکون ویرایش (مداد) بزنید.</p></li>
+      <li><b class="num"></b><p>در قسمت آدرس، مقدار <code>188.114.97.6</code> یا هر آی‌پی سالم دیگر کلودفلر را وارد کنید.</p></li>
+      <li><b class="num"></b><p>در قسمت <b>finalMask</b> همان مقداری را وارد کنید که با تیک finalMask در همین ابزار به کانفیگ اضافه می‌شود.</p></li>
+      <li><b class="num"></b><p>نوع فینگرپرینت (fingerprint) را روی <code>unsafe</code> قرار دهید.</p></li>
+      <li><b class="num"></b><p>در قسمت <b>cipherSuites</b> همان مقداری را وارد کنید که با تیک cipherSuites در همین ابزار به کانفیگ اضافه می‌شود.</p></li>
+      <li><b class="num"></b><p>تنظیمات را ذخیره کنید — کانفیگ آماده‌ی استفاده است.</p></li>
+    </ol>
+    <div class="guide-links">
+      <a href="https://t.me/patt_channel_x/95" target="_blank" rel="noopener">t.me/patt_channel_x/95</a>
+      <a href="https://t.me/patt_channel_x/94?single" target="_blank" rel="noopener">t.me/patt_channel_x/94</a>
+      <a href="https://github.com/patterniha/PattNG/releases" target="_blank" rel="noopener">PattNG · GitHub</a>
+    </div>
+    <p class="guide-note">
+      این آموزش مخصوص کانفیگ‌های پشت کلودفلر (ورکر / CDN) روی اندروید است.
+      برای اطلاعات کامل‌تر و آپدیت‌های بعدی به کانال Patterniha مراجعه کنید.
+    </p>
+  </div>
+
+  <footer>
+    مقادیر <code>fm</code> و <code>cs</code> ثابت هستند و بدون تغییر در ساختار، فقط به کوئری/JSON اضافه می‌شوند.
+  </footer>
+
+</div>
+
+<script>
+const FINAL_MASK_RAW = '{"tcp": [{"type": "fragment", "settings": {"packets": "tlshello", "lengths": ["5", "94", "1"], "delays": ["0"], "maxSplit": "0"}},{"type": "fragment", "settings": {"packets": "1-1", "lengths": ["109", "1"], "delays": ["1"], "maxSplit": "355"}}]}';
+
+const CIPHER_SUITES_RAW = 'TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256:TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384:TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384:TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256:TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256:TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256:TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256:TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA:TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA:TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256:TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256';
+
+const $ = (id) => document.getElementById(id);
+
+// keep toggle visual state in sync with checkbox
+document.querySelectorAll('.toggle').forEach(t => {
+  const cb = t.querySelector('input[type=checkbox]');
+  const sync = () => t.classList.toggle('active', cb.checked);
+  cb.addEventListener('change', sync);
+  sync();
+});
+
+// ---- output-method toggles (Base64 / Normal / JSON), single-select via switches ----
+let outputMethod = null; // null | 'base64' | 'normal' | 'json'
+const outMethodChecks = Array.from(document.querySelectorAll('input[data-method]'));
+function renderOutputMethod(){
+  outMethodChecks.forEach(cb => {
+    cb.checked = cb.dataset.method === outputMethod;
+    cb.closest('.toggle').classList.toggle('active', cb.checked);
+  });
+}
+outMethodChecks.forEach(cb => {
+  cb.addEventListener('change', () => {
+    outputMethod = cb.checked ? cb.dataset.method : null;
+    renderOutputMethod();
+  });
+});
+renderOutputMethod();
+
+// ---- clear / paste icon wiring ----
+function wireClear(btnId, targetId){
+  $(btnId).addEventListener('click', () => {
+    $(targetId).value = '';
+    $(targetId).focus();
+  });
+}
+function wirePaste(btnId, targetId, onDone){
+  $(btnId).addEventListener('click', async () => {
+    try{
+      const text = await navigator.clipboard.readText();
+      $(targetId).value = text;
+      if(onDone) onDone(text);
+    } catch(e){
+      setStatusGeneric($(targetId) === $('subInput') ? 'subStatus' : 'status',
+        'اجازه‌ی دسترسی به کلیپ‌بورد داده نشد — دستی پیست کنید.', 'err');
+    }
+  });
+}
+function setStatusGeneric(id, msg, type){
+  const el = $(id);
+  el.textContent = msg;
+  el.className = 'status' + (type ? ' ' + type : '');
+}
+
+wireClear('inputClearBtn', 'input');
+wireClear('outputClearBtn', 'output');
+wireClear('subClearBtn', 'subInput');
+wirePaste('inputPasteBtn', 'input');
+wirePaste('subPasteBtn', 'subInput');
+
+// ---- file loading ----
+$('fileBtn').addEventListener('click', () => $('fileInput').click());
+$('fileInput').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    $('input').value = reader.result;
+    $('fileName').textContent = f.name;
+    const trimmed = reader.result.trim();
+    if(trimmed.startsWith('{') || trimmed.startsWith('[')){
+      outputMethod = 'json';
+      renderOutputMethod();
+    }
+  };
+  reader.readAsText(f);
+});
+
+// ---- base64 helpers (UTF-8 safe) ----
+function normalizeBase64(str){
+  str = str.trim().replace(/-/g, '+').replace(/_/g, '/').replace(/\s+/g, '');
+  while(str.length % 4) str += '=';
+  return str;
+}
+function b64DecodeUnicode(str){
+  const binary = atob(normalizeBase64(str));
+  const bytes = new Uint8Array(binary.length);
+  for(let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+function utf8ToB64(str){
+  return btoa(unescape(encodeURIComponent(str)));
+}
+
+// ---- subscription fetch ----
+function extractConfigsFromRaw(raw){
+  raw = raw.trim();
+  if(!raw) return null;
+
+  let content = null;
+
+  // 1) try base64 decode first (typical subscription format)
+  if(/^[A-Za-z0-9+/_=\s-]+$/.test(raw) && raw.length > 20){
+    try{
+      const decoded = b64DecodeUnicode(raw);
+      if(/:\/\//.test(decoded)) content = decoded;
+    } catch(e){ /* not base64, fall through */ }
+  }
+
+  // 2) otherwise treat as plain text list of configs
+  if(!content && /:\/\//.test(raw)) content = raw;
+
+  if(!content) return null;
+
+  // strip leading metadata/comment lines some subs prepend
+  const lines = content
+    .split('\n')
+    .map(l => l.trim())
+    .filter(l => l && !l.startsWith('#') && !l.startsWith('//'));
+
+  return lines.length ? lines.join('\n') : null;
+}
+
+async function fetchDirect(url){
+  const res = await fetch(url, { cache: 'no-store' });
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  return await res.text();
+}
+
+// multiple public CORS proxies, tried in order — if one is down/rate-limited
+// we fall through to the next instead of failing outright
+const PROXY_LIST = [
+  { name: 'allorigins',  build: (u) => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u) },
+  { name: 'corsproxy.io', build: (u) => 'https://corsproxy.io/?' + encodeURIComponent(u) },
+  { name: 'codetabs',    build: (u) => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u) },
+  { name: 'thingproxy',  build: (u) => 'https://thingproxy.freeboard.io/fetch/' + u },
+];
+
+async function fetchViaProxy(url, onAttempt){
+  let lastErr = null;
+  for(let i = 0; i < PROXY_LIST.length; i++){
+    const proxy = PROXY_LIST[i];
+    try{
+      if(onAttempt) onAttempt(proxy.name, i + 1, PROXY_LIST.length);
+      const res = await fetch(proxy.build(url), { cache: 'no-store' });
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      const text = await res.text();
+      if(text && text.trim()) return text;
+      throw new Error('پاسخ خالی بود');
+    } catch(e){
+      lastErr = e;
+      continue; // try next proxy
+    }
+  }
+  throw lastErr || new Error('همه‌ی پراکسی‌ها شکست خوردند');
+}
+
+$('subFetchBtn').addEventListener('click', async () => {
+  const url = $('subInput').value.trim();
+  const allowProxy = $('chkProxy').checked;
+
+  if(!url){
+    setStatusGeneric('subStatus', 'ابتدا لینک ساب را وارد کنید.', 'err');
+    return;
+  }
+
+  setStatusGeneric('subStatus', 'در حال دریافت مستقیم...', '');
+
+  let raw = null;
+  let usedProxy = null;
+
+  try{
+    raw = await fetchDirect(url);
+  } catch(directErr){
+    if(allowProxy){
+      try{
+        raw = await fetchViaProxy(url, (name, i, n) => {
+          setStatusGeneric('subStatus',
+            `دریافت مستقیم شکست خورد (CORS) — تلاش با پراکسی ${name} (${i}/${n})...`, '');
+        });
+        usedProxy = true;
+      } catch(proxyErr){
+        setStatusGeneric('subStatus',
+          'دریافت خودکار (مستقیم و همه‌ی پراکسی‌ها) در این محیط ممکن نشد — به‌احتمال زیاد خودِ sandbox این صفحه اجازه‌ی fetch به آدرس‌های بیرونی را نمی‌دهد، نه فقط CORS سرور ساب. لینک ساب را در یک تب جدید مرورگر باز کنید، کل متن پاسخ (معمولاً یک رشته‌ی Base64) را کپی کنید و در کادر «ورودی» پیست کنید — خودش تشخیص و دیکد می‌شود. (' + proxyErr.message + ')',
+          'err');
+        return;
+      }
+    } else {
+      setStatusGeneric('subStatus',
+        'دریافت مستقیم این محیط ممکن نشد (CORS). لینک ساب را در یک تب جدید مرورگر باز کنید، متن پاسخ را کپی کنید و در کادر «ورودی» پیست کنید — خودش تشخیص و دیکد می‌شود. یا تیک «پراکسی عمومی» را روشن کنید تا چند پراکسی به‌صورت خودکار امتحان شود. (' + directErr.message + ')',
+        'err');
+      return;
+    }
+  }
+
+  const content = extractConfigsFromRaw(raw);
+  if(!content){
+    setStatusGeneric('subStatus', 'پاسخ دریافت شد اما فرمت آن قابل تشخیص نبود (نه Base64 معتبر، نه لیست لینک).', 'err');
+    return;
+  }
+
+  $('input').value = content.trim();
+  const count = content.trim().split('\n').filter(l => l.trim()).length;
+  setStatusGeneric('subStatus',
+    `✓ ${count} کانفیگ از ساب دریافت شد${usedProxy ? ' (از طریق پراکسی)' : ''} و در کادر ورودی قرار گرفت.`,
+    'ok');
+});
+
+// ---- core: modify a single vless/trojan/ss style link ----
+function processLink(link, addFm, addCs){
+  link = link.trim();
+  if(!link) return null;
+
+  const hashIdx = link.indexOf('#');
+  let hash = '';
+  let withoutHash = link;
+  if(hashIdx !== -1){
+    hash = link.substring(hashIdx);
+    withoutHash = link.substring(0, hashIdx);
+  }
+
+  const qIdx = withoutHash.indexOf('?');
+  let base = withoutHash;
+  let queryStr = '';
+  if(qIdx !== -1){
+    base = withoutHash.substring(0, qIdx);
+    queryStr = withoutHash.substring(qIdx + 1);
+  }
+
+  const params = new URLSearchParams(queryStr);
+  let entries = Array.from(params.entries());
+
+  if(addFm){
+    let idx = entries.findIndex(([k]) => k.toLowerCase() === 'encryption');
+    if(idx === -1) idx = entries.length - 1;
+    entries.splice(idx + 1, 0, ['fm', FINAL_MASK_RAW]);
+  }
+
+  let queryOut = entries.map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+
+  if(addCs){
+    queryOut = 'cs=' + encodeURIComponent(CIPHER_SUITES_RAW) + (queryOut ? '&' + queryOut : '');
+  }
+
+  return base + (queryOut ? '?' + queryOut : '') + hash;
+}
+
+// ---- decompose a link into a plain object (for JSON output mode) ----
+function linkToObject(link, addFm, addCs){
+  link = link.trim();
+  const hashIdx = link.indexOf('#');
+  let name = '';
+  let withoutHash = link;
+  if(hashIdx !== -1){
+    name = decodeURIComponent(link.substring(hashIdx + 1));
+    withoutHash = link.substring(0, hashIdx);
+  }
+  const m = withoutHash.match(/^([a-zA-Z0-9+.-]+):\/\/([^@]+)@([^:/?]+):(\d+)(?:\?(.*))?$/);
+  if(!m) return null;
+  const [, protocol, id, address, port, qs] = m;
+  const params = {};
+  if(qs){
+    for(const [k, v] of new URLSearchParams(qs)) params[k] = v;
+  }
+  if(addCs) params.cs = CIPHER_SUITES_RAW;
+  if(addFm) params.fm = JSON.parse(FINAL_MASK_RAW);
+  const obj = { protocol, id, address, port: Number(port), params };
+  if(name) obj.name = name;
+  return obj;
+}
+
+// ---- inject fm/cs into an arbitrary JSON config object ----
+function injectIntoJsonObject(obj, addFm, addCs){
+  if(obj && typeof obj === 'object' && !Array.isArray(obj)){
+    if(addCs) obj.cs = CIPHER_SUITES_RAW;
+    if(addFm) obj.fm = JSON.parse(FINAL_MASK_RAW);
+  }
+  return obj;
+}
+
+// ---- rebuild a link string (protocol://id@address:port?...#name) from a parsed object ----
+function objectToLink(obj, addFm, addCs){
+  if(!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+  const { protocol, id, address, port } = obj;
+  if(!protocol || !id || !address || !port) return null;
+
+  const params = Object.assign({}, obj.params || {});
+  // carry over fm/cs if they were injected at the top level of the object
+  if(obj.fm !== undefined && params.fm === undefined) params.fm = obj.fm;
+  if(obj.cs !== undefined && params.cs === undefined) params.cs = obj.cs;
+  if(addFm && params.fm === undefined) params.fm = FINAL_MASK_RAW;
+  if(addCs && params.cs === undefined) params.cs = CIPHER_SUITES_RAW;
+
+  let entries = Object.entries(params).map(([k, v]) => {
+    if(k === 'fm' && typeof v === 'object') v = JSON.stringify(v);
+    return [k, String(v)];
+  });
+
+  // keep cs first, matching how processLink prepends it
+  if(params.cs !== undefined){
+    entries = entries.filter(([k]) => k !== 'cs');
+    entries.unshift(['cs', typeof params.cs === 'object' ? JSON.stringify(params.cs) : String(params.cs)]);
+  }
+
+  const queryOut = entries.map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+  const hash = obj.name ? '#' + encodeURIComponent(obj.name) : '';
+  return `${protocol}://${id}@${address}:${port}` + (queryOut ? '?' + queryOut : '') + hash;
+}
+
+function setStatus(msg, type){
+  setStatusGeneric('status', msg, type);
+}
+
+// ---- main processing ----
+$('processBtn').addEventListener('click', () => {
+  const raw = $('input').value;
+  const trimmed = raw.trim();
+  const addFm = $('chkFm').checked;
+  const addCs = $('chkCs').checked;
+
+  // output method: null -> pass-through (keep whatever format the input was in)
+  // 'json'   -> force conversion to JSON (even from links)
+  // 'normal' -> force conversion to link/config format (even from JSON)
+  // 'base64' -> wrap the resulting text (pass-through by default) in Base64
+  const wantJson = outputMethod === 'json';
+  const wantNormal = outputMethod === 'normal';
+  const wantB64 = outputMethod === 'base64';
+
+  if(!trimmed){
+    setStatus('ورودی خالی است.', 'err');
+    $('output').value = '';
+    return;
+  }
+
+  let resultText = '';
+  let workingRaw = raw;
+  let workingTrimmed = trimmed;
+  let isJsonInput = workingTrimmed.startsWith('{') || workingTrimmed.startsWith('[');
+
+  // If it's not JSON and doesn't already look like a list of config links,
+  // it might be a raw Base64 subscription blob pasted directly — try decoding it.
+  if(!isJsonInput && !/:\/\//.test(workingTrimmed)){
+    try{
+      const decoded = b64DecodeUnicode(workingTrimmed);
+      if(/:\/\//.test(decoded)){
+        workingRaw = decoded;
+        workingTrimmed = decoded.trim();
+        setStatus('یک بلوک Base64 شناسایی و دیکد شد.', 'ok');
+      }
+    } catch(e){ /* not base64 either — will fail validation below with a clear message */ }
+  }
+
+  try{
+    if(isJsonInput){
+      const parsed = JSON.parse(workingTrimmed);
+      const arr = Array.isArray(parsed) ? parsed : [parsed];
+
+      if(wantNormal){
+        // force conversion: JSON objects -> link strings
+        const outLines = [];
+        let failCount = 0;
+        for(const item of arr){
+          const link = objectToLink(item, addFm, addCs);
+          if(link) outLines.push(link); else failCount++;
+        }
+        resultText = outLines.join('\n');
+        setStatus(
+          `${outLines.length} کانفیگ به لینک (vless:// و مشابه) تبدیل شد` + (failCount ? ` — ${failCount} آیتم قابل تبدیل نبود` : '') + '.',
+          failCount ? 'err' : 'ok'
+        );
+      } else {
+        // pass-through: stays JSON (this also covers the 'json' and 'base64' methods,
+        // since the input is already JSON)
+        arr.forEach(item => injectIntoJsonObject(item, addFm, addCs));
+        resultText = JSON.stringify(Array.isArray(parsed) ? arr : arr[0], null, 2);
+        setStatus('ورودی JSON شناسایی شد — خروجی JSON.', 'ok');
+      }
+    } else {
+      const lines = workingRaw.split('\n')
+        .map(l => l.trim())
+        .filter(l => l && !l.startsWith('#') && !l.startsWith('//'));
+      if(lines.length === 0){
+        setStatus('هیچ کانفیگ معتبری یافت نشد.', 'err');
+        $('output').value = '';
+        return;
+      }
+
+      if(wantJson){
+        // force conversion: link strings -> JSON objects
+        const objs = [];
+        let failCount = 0;
+        for(const line of lines){
+          const o = linkToObject(line, addFm, addCs);
+          if(o) objs.push(o); else failCount++;
+        }
+        resultText = JSON.stringify(objs.length === 1 ? objs[0] : objs, null, 2);
+        setStatus(
+          `${objs.length} کانفیگ به JSON تبدیل شد` + (failCount ? ` — ${failCount} خط قابل تشخیص نبود` : '') + '.',
+          failCount ? 'err' : 'ok'
+        );
+      } else {
+        // pass-through: stays as links (this also covers 'normal' and 'base64' methods,
+        // since the input is already in link format)
+        const outLines = [];
+        let failCount = 0;
+        for(const line of lines){
+          const r = processLink(line, addFm, addCs);
+          if(r) outLines.push(r); else failCount++;
+        }
+        resultText = outLines.join('\n');
+        setStatus(
+          `${outLines.length} کانفیگ پردازش شد` + (failCount ? ` — ${failCount} خط قابل تشخیص نبود` : '') + '.',
+          failCount ? 'err' : 'ok'
+        );
+      }
+    }
+  } catch(err){
+    setStatus('خطا در پردازش: ' + err.message, 'err');
+    $('output').value = '';
+    return;
+  }
+
+  $('output').value = wantB64 ? utf8ToB64(resultText) : resultText;
+});
+
+// ---- copy button ----
+$('copyBtn').addEventListener('click', async () => {
+  const out = $('output');
+  if(!out.value){ return; }
+  try{
+    await navigator.clipboard.writeText(out.value);
+    setStatus('خروجی کپی شد ✓', 'ok');
+  } catch(e){
+    out.select();
+    document.execCommand('copy');
+    setStatus('خروجی کپی شد ✓', 'ok');
+  }
+});
+</script>
+</body>
+</html>
